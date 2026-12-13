@@ -10,6 +10,14 @@ import {
   useVideoConfig,
 } from "remotion";
 
+export interface SceneTiming {
+  key: string;
+  file: string;
+  startFrame: number;
+  durationFrames: number;
+  voiceSec: number;
+}
+
 export interface PromoNode {
   label: string;
   sublabel: string;
@@ -33,6 +41,7 @@ export interface ProjectPromoProps {
   flowTitle: string;
   flowSteps: { step: string; detail: string; color: string }[];
   metrics: string[];
+  scenes: SceneTiming[];
 }
 
 const FONT = "system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
@@ -49,9 +58,20 @@ function SceneShell({
   projectTitle: string;
 }) {
   const frame = useCurrentFrame();
-  const opacity = interpolate(frame, [0, 10], [0, 1], {
+  const { durationInFrames } = useVideoConfig();
+
+  const enterOpacity = interpolate(frame, [0, 12], [0, 1], {
     extrapolateRight: "clamp",
   });
+  const exitOpacity = interpolate(
+    frame,
+    [durationInFrames - 12, durationInFrames],
+    [1, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
+  // Subtle continuous camera push-in so nothing feels static
+  const camScale = interpolate(frame, [0, durationInFrames], [1.0, 1.028]);
+  const orbX = interpolate(frame, [0, durationInFrames], [-40, 40]);
 
   return (
     <AbsoluteFill
@@ -59,13 +79,23 @@ function SceneShell({
         backgroundColor: "#fafaf8",
         fontFamily: FONT,
         color: "#111827",
-        opacity,
-        padding: "46px 64px",
-        display: "flex",
-        flexDirection: "column",
+        opacity: enterOpacity * exitOpacity,
+        overflow: "hidden",
       }}
     >
-      {/* Top accent strip */}
+      {/* Drifting soft ambient color orb (non-neon pastel wash) */}
+      <div
+        style={{
+          position: "absolute",
+          right: -120 + orbX,
+          top: -140,
+          width: 520,
+          height: 520,
+          borderRadius: "50%",
+          background: `radial-gradient(circle, ${accent}14 0%, transparent 70%)`,
+          pointerEvents: "none",
+        }}
+      />
       <div
         style={{
           position: "absolute",
@@ -76,74 +106,61 @@ function SceneShell({
           backgroundColor: accent,
         }}
       />
-      {/* Subtle architectural dot grid */}
-      <div
+      <AbsoluteFill
         style={{
-          position: "absolute",
-          inset: 0,
-          backgroundImage:
-            "radial-gradient(#d6d3cb 1.2px, transparent 1.2px)",
-          backgroundSize: "36px 36px",
-          opacity: 0.45,
-          pointerEvents: "none",
-        }}
-      />
-      {/* Header */}
-      <div
-        style={{
-          position: "relative",
+          padding: "42px 64px",
           display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          borderBottom: "2px solid #e5e4de",
-          paddingBottom: 16,
-          marginBottom: 28,
+          flexDirection: "column",
+          transform: `scale(${camScale})`,
         }}
       >
         <div
           style={{
-            fontSize: 18,
-            fontWeight: 800,
-            letterSpacing: "0.08em",
-            color: accent,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderBottom: "2px solid #e5e4de",
+            paddingBottom: 14,
+            marginBottom: 24,
           }}
         >
-          {sectionTag}
+          <div
+            style={{
+              fontSize: 17,
+              fontWeight: 800,
+              letterSpacing: "0.08em",
+              color: accent,
+            }}
+          >
+            {sectionTag}
+          </div>
+          <div style={{ fontSize: 17, fontWeight: 700, color: "#6b7280" }}>
+            {projectTitle}
+          </div>
         </div>
-        <div
-          style={{
-            fontSize: 18,
-            fontWeight: 700,
-            color: "#6b7280",
-          }}
-        >
-          {projectTitle}
+        <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+          {children}
         </div>
-      </div>
-      <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
-        {children}
-      </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 }
 
-// Scene 1: Kinetic Promo Intro (0 - 135 frames / 4.5s)
+// Scene 1: Dynamic Kinetic Promo Intro
 function IntroScene({ data }: { data: ProjectPromoProps }) {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
 
-  const badgeScale = spring({ frame, fps, config: { damping: 12 } });
-  const titleY = interpolate(
-    spring({ frame: frame - 8, fps, config: { damping: 14 } }),
-    [0, 1],
-    [40, 0]
+  const exitOp = interpolate(
+    frame,
+    [durationInFrames - 10, durationInFrames],
+    [1, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
-  const titleOpacity = interpolate(frame, [8, 22], [0, 1], {
-    extrapolateRight: "clamp",
-  });
-  const tagOpacity = interpolate(frame, [20, 36], [0, 1], {
-    extrapolateRight: "clamp",
-  });
+  const badgeS = spring({ frame: frame - 4, fps, config: { damping: 12 } });
+  const titleS = spring({ frame: frame - 12, fps, config: { damping: 14 } });
+  const tagS = spring({ frame: frame - 24, fps, config: { damping: 14 } });
+  const ringRot = interpolate(frame, [0, durationInFrames], [0, 35]);
 
   return (
     <AbsoluteFill
@@ -153,6 +170,8 @@ function IntroScene({ data }: { data: ProjectPromoProps }) {
         justifyContent: "center",
         alignItems: "center",
         padding: 80,
+        opacity: exitOp,
+        overflow: "hidden",
       }}
     >
       <div
@@ -165,24 +184,17 @@ function IntroScene({ data }: { data: ProjectPromoProps }) {
           backgroundColor: data.accent,
         }}
       />
-      {/* Subtle geometric background rings */}
       <div
         style={{
           position: "absolute",
-          width: 560,
-          height: 560,
-          borderRadius: "50%",
-          border: `2px solid ${data.accent}22`,
-          transform: `scale(${0.8 + badgeScale * 0.25})`,
+          width: 620,
+          height: 620,
+          borderRadius: "38%",
+          border: `2px dashed ${data.accent}28`,
+          transform: `rotate(${ringRot}deg) scale(${0.85 + badgeS * 0.18})`,
         }}
       />
-      <div
-        style={{
-          position: "relative",
-          textAlign: "center",
-          maxWidth: 960,
-        }}
-      >
+      <div style={{ position: "relative", textAlign: "center", maxWidth: 960 }}>
         <div
           style={{
             display: "inline-block",
@@ -191,11 +203,11 @@ function IntroScene({ data }: { data: ProjectPromoProps }) {
             border: `2px solid ${data.accent}44`,
             padding: "10px 24px",
             borderRadius: 999,
-            fontSize: 20,
+            fontSize: 19,
             fontWeight: 800,
             letterSpacing: "0.1em",
-            transform: `scale(${badgeScale})`,
-            marginBottom: 28,
+            transform: `scale(${badgeS})`,
+            marginBottom: 24,
           }}
         >
           {data.badge}
@@ -207,20 +219,21 @@ function IntroScene({ data }: { data: ProjectPromoProps }) {
             color: "#111827",
             margin: 0,
             letterSpacing: "-0.03em",
-            transform: `translateY(${titleY}px)`,
-            opacity: titleOpacity,
+            transform: `translateY(${(1 - titleS) * 34}px)`,
+            opacity: titleS,
           }}
         >
           {data.title}
         </h1>
         <p
           style={{
-            fontSize: 30,
+            fontSize: 29,
             fontWeight: 500,
             color: "#4b5563",
-            marginTop: 22,
+            marginTop: 20,
             lineHeight: 1.4,
-            opacity: tagOpacity,
+            transform: `translateY(${(1 - tagS) * 20}px)`,
+            opacity: tagS,
           }}
         >
           {data.tagline}
@@ -231,41 +244,49 @@ function IntroScene({ data }: { data: ProjectPromoProps }) {
             display: "flex",
             justifyContent: "center",
             gap: 16,
-            marginTop: 42,
-            opacity: interpolate(frame, [38, 54], [0, 1], {
-              extrapolateRight: "clamp",
-            }),
+            marginTop: 40,
           }}
         >
-          {data.metrics.map((m) => (
-            <div
-              key={m}
-              style={{
-                backgroundColor: "#ffffff",
-                border: "1.5px solid #e5e4de",
-                borderRadius: 14,
-                padding: "12px 22px",
-                fontSize: 19,
-                fontWeight: 700,
-                color: "#1f2937",
-              }}
-            >
-              {m}
-            </div>
-          ))}
+          {data.metrics.map((m, i) => {
+            const ms = spring({
+              frame: frame - (36 + i * 8),
+              fps,
+              config: { damping: 14 },
+            });
+            return (
+              <div
+                key={m}
+                style={{
+                  backgroundColor: "#ffffff",
+                  border: "1.5px solid #e5e4de",
+                  borderRadius: 14,
+                  padding: "12px 22px",
+                  fontSize: 18,
+                  fontWeight: 700,
+                  color: "#1f2937",
+                  transform: `translateY(${(1 - ms) * 18}px)`,
+                  opacity: ms,
+                }}
+              >
+                {m}
+              </div>
+            );
+          })}
         </div>
       </div>
     </AbsoluteFill>
   );
 }
 
-// Scene 2: The Problem (135 - 315 frames / 6s)
+// Scene 2: The Problem (synced pacing across durationInFrames)
 function ProblemScene({ data }: { data: ProjectPromoProps }) {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
 
+  const cardInterval = Math.floor(durationInFrames * 0.22);
+  const outStart = Math.floor(durationInFrames * 0.68);
   const outScale = spring({
-    frame: frame - 50,
+    frame: frame - outStart,
     fps,
     config: { damping: 13 },
   });
@@ -278,34 +299,27 @@ function ProblemScene({ data }: { data: ProjectPromoProps }) {
     >
       <h2
         style={{
-          fontSize: 44,
+          fontSize: 42,
           fontWeight: 800,
-          margin: "0 0 32px 0",
+          margin: "0 0 28px 0",
           letterSpacing: "-0.02em",
         }}
       >
         {data.problemTitle}
       </h2>
 
-      <div
-        style={{
-          display: "flex",
-          gap: 36,
-          alignItems: "center",
-          flex: 1,
-        }}
-      >
+      <div style={{ display: "flex", gap: 36, alignItems: "center", flex: 1 }}>
         <div
           style={{
             flex: 1.35,
             display: "flex",
             flexDirection: "column",
-            gap: 20,
+            gap: 18,
           }}
         >
           {data.problems.map((prob, i) => {
             const s = spring({
-              frame: frame - i * 14,
+              frame: frame - (8 + i * cardInterval),
               fps,
               config: { damping: 14 },
             });
@@ -317,15 +331,15 @@ function ProblemScene({ data }: { data: ProjectPromoProps }) {
                   border: "2px solid #e5e4de",
                   borderLeft: `8px solid ${data.accent}`,
                   borderRadius: 16,
-                  padding: "22px 26px",
-                  fontSize: 23,
+                  padding: "20px 24px",
+                  fontSize: 22,
                   fontWeight: 600,
                   color: "#1f2937",
-                  transform: `translateX(${(1 - s) * -50}px)`,
+                  transform: `translateX(${(1 - s) * -45}px)`,
                   opacity: s,
                   display: "flex",
                   alignItems: "center",
-                  gap: 18,
+                  gap: 16,
                 }}
               >
                 <span
@@ -338,7 +352,7 @@ function ProblemScene({ data }: { data: ProjectPromoProps }) {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: 18,
+                    fontSize: 17,
                     fontWeight: 800,
                     flexShrink: 0,
                   }}
@@ -351,21 +365,20 @@ function ProblemScene({ data }: { data: ProjectPromoProps }) {
           })}
         </div>
 
-        {/* Arrow & Bottleneck card */}
         <div
           style={{
             flex: 0.9,
             backgroundColor: "#fef2f2",
             border: "2.5px solid #dc2626",
             borderRadius: 24,
-            padding: "36px 32px",
-            transform: `scale(${outScale})`,
+            padding: "34px 30px",
+            transform: `scale(${0.9 + outScale * 0.1})`,
             opacity: outScale,
           }}
         >
           <div
             style={{
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: 800,
               color: "#dc2626",
               letterSpacing: "0.08em",
@@ -376,7 +389,7 @@ function ProblemScene({ data }: { data: ProjectPromoProps }) {
           </div>
           <div
             style={{
-              fontSize: 32,
+              fontSize: 30,
               fontWeight: 800,
               color: "#111827",
               lineHeight: 1.25,
@@ -390,12 +403,197 @@ function ProblemScene({ data }: { data: ProjectPromoProps }) {
   );
 }
 
-// Scene 3: What We Built - Animated Architecture (315 - 525 frames / 7s)
+// Live Interactive UI Mockup inside Scene 3 (makes each project feel tangible!)
+function LiveProductMockup({ id, accent }: { id: ProjectPromoProps["id"]; accent: string }) {
+  const frame = useCurrentFrame();
+
+  if (id === "datavizai") {
+    const sqlText = "SELECT region, SUM(revenue) FROM sales GROUP BY 1 ORDER BY 2 DESC;";
+    const typedChars = Math.min(sqlText.length, Math.floor(frame * 0.75));
+    const bars = [0.42, 0.78, 0.56, 0.94, 0.65, 0.85];
+    return (
+      <div
+        style={{
+          backgroundColor: "#ffffff",
+          border: "2px solid #e5e4de",
+          borderRadius: 20,
+          padding: 20,
+          display: "flex",
+          flexDirection: "column",
+          gap: 14,
+          height: "100%",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ fontSize: 14, fontWeight: 800, color: accent }}>LIVE DUCKDB SANDBOX</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: "#0d9488", backgroundColor: "#f0fdfa", padding: "4px 10px", borderRadius: 999 }}>
+            0.8ms OLAP
+          </span>
+        </div>
+        <div
+          style={{
+            backgroundColor: "#f3f4f6",
+            borderRadius: 10,
+            padding: "10px 14px",
+            fontFamily: "monospace",
+            fontSize: 14,
+            color: "#111827",
+            minHeight: 42,
+          }}
+        >
+          {sqlText.slice(0, typedChars)}
+          <span style={{ opacity: frame % 20 < 10 ? 1 : 0 }}>|</span>
+        </div>
+        <div style={{ flex: 1, display: "flex", alignItems: "flex-end", gap: 12, paddingTop: 10 }}>
+          {bars.map((h, i) => {
+            const grow = interpolate(frame, [20 + i * 8, 55 + i * 8], [0.05, h], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            });
+            return (
+              <div
+                key={i}
+                style={{
+                  flex: 1,
+                  height: `${grow * 100}%`,
+                  backgroundColor: i === 3 ? accent : `${accent}55`,
+                  borderRadius: "8px 8px 0 0",
+                }}
+              />
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (id === "offlinedocai") {
+    const answer = "Leave Policy: Full-time staff receive 20 paid days/yr [Source 1, Page 4].";
+    const chars = Math.min(answer.length, Math.floor(Math.max(0, frame - 45) * 0.65));
+    return (
+      <div
+        style={{
+          backgroundColor: "#ffffff",
+          border: "2px solid #e5e4de",
+          borderRadius: 24,
+          padding: 20,
+          display: "flex",
+          flexDirection: "column",
+          gap: 14,
+          height: "100%",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ fontSize: 14, fontWeight: 800, color: accent }}>ANDROID ON-DEVICE RAG</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: "#0f766e", backgroundColor: "#f0fdfa", padding: "4px 10px", borderRadius: 999 }}>
+            AIRPLANE MODE
+          </span>
+        </div>
+        <div style={{ backgroundColor: "#f3f4f6", borderRadius: 12, padding: "10px 14px", fontSize: 15, fontWeight: 600 }}>
+          “How many paid leave days per year?”
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          {["ONNX 384-d", "BM25 RRF", "llama.cpp"].map((tag, i) => (
+            <div
+              key={tag}
+              style={{
+                flex: 1,
+                textAlign: "center",
+                fontSize: 13,
+                fontWeight: 700,
+                padding: "6px 8px",
+                borderRadius: 8,
+                backgroundColor: frame > 20 + i * 12 ? "#f0fdfa" : "#f3f4f6",
+                color: frame > 20 + i * 12 ? "#0f766e" : "#6b7280",
+                border: frame > 20 + i * 12 ? "1.5px solid #0d9488" : "1.5px solid #e5e7eb",
+              }}
+            >
+              {tag}
+            </div>
+          ))}
+        </div>
+        <div
+          style={{
+            flex: 1,
+            backgroundColor: "#f0fdfa",
+            border: "1.5px solid #99f6e4",
+            borderRadius: 12,
+            padding: 14,
+            fontSize: 15,
+            fontWeight: 600,
+            color: "#134e4a",
+            lineHeight: 1.4,
+          }}
+        >
+          {answer.slice(0, chars)}
+        </div>
+      </div>
+    );
+  }
+
+  // Interview AI: Live Voice Waveform + Aptitude Timer
+  const bars = Array.from({ length: 16 }, (_, i) => i);
+  const secsLeft = Math.max(12, 60 - Math.floor(frame / 10));
+  return (
+    <div
+      style={{
+        backgroundColor: "#ffffff",
+        border: "2px solid #e5e4de",
+        borderRadius: 20,
+        padding: 20,
+        display: "flex",
+        flexDirection: "column",
+        gap: 14,
+        height: "100%",
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span style={{ fontSize: 14, fontWeight: 800, color: accent }}>LIVE VAPI VOICE SESSION</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "#6d28d9", backgroundColor: "#f5f3ff", padding: "4px 10px", borderRadius: 999 }}>
+          {secsLeft}s TIMER
+        </span>
+      </div>
+      <div
+        style={{
+          flex: 1,
+          backgroundColor: "#f5f3ff",
+          borderRadius: 14,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 7,
+          padding: "0 20px",
+        }}
+      >
+        {bars.map((i) => {
+          const h = 18 + Math.abs(Math.sin(frame * 0.18 + i * 0.65)) * 58;
+          return (
+            <div
+              key={i}
+              style={{
+                width: 8,
+                height: h,
+                borderRadius: 999,
+                backgroundColor: accent,
+              }}
+            />
+          );
+        })}
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 700, color: "#374151" }}>
+        <span>JD-Tailored Questions</span>
+        <span style={{ color: "#0d9488" }}>Server-Graded Rubric ✓</span>
+      </div>
+    </div>
+  );
+}
+
+// Scene 3: What We Built (Architecture Flow + Live UI Mockup side-by-side)
 function ArchitectureScene({ data }: { data: ProjectPromoProps }) {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
 
-  const pulseX = interpolate(frame % 75, [0, 75], [80, 1080]);
+  const stepInterval = Math.floor(durationInFrames * 0.18);
 
   return (
     <SceneShell
@@ -405,122 +603,85 @@ function ArchitectureScene({ data }: { data: ProjectPromoProps }) {
     >
       <h2
         style={{
-          fontSize: 44,
+          fontSize: 40,
           fontWeight: 800,
-          margin: "0 0 36px 0",
+          margin: "0 0 24px 0",
           letterSpacing: "-0.02em",
         }}
       >
         {data.builtTitle}
       </h2>
 
-      <div
-        style={{
-          position: "relative",
-          flex: 1,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 20,
-        }}
-      >
-        {/* Animated SVG connection line behind cards */}
-        <svg
-          width="1152"
-          height="120"
+      <div style={{ display: "flex", gap: 28, flex: 1, alignItems: "stretch" }}>
+        <div
           style={{
-            position: "absolute",
-            top: "50%",
-            left: 0,
-            transform: "translateY(-50%)",
-            zIndex: 0,
+            flex: 1.15,
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 16,
           }}
         >
-          <line
-            x1="80"
-            y1="60"
-            x2="1080"
-            y2="60"
-            stroke="#d6d3cb"
-            strokeWidth="5"
-            strokeDasharray="10 10"
-          />
-          <circle cx={pulseX} cy="60" r="10" fill={data.accent} />
-        </svg>
-
-        {data.archNodes.map((node, i) => {
-          const s = spring({
-            frame: frame - i * 12,
-            fps,
-            config: { damping: 13 },
-          });
-          return (
-            <div
-              key={node.label}
-              style={{
-                position: "relative",
-                zIndex: 1,
-                flex: 1,
-                height: 290,
-                backgroundColor: node.bg,
-                border: `2.5px solid ${node.color}`,
-                borderRadius: 22,
-                padding: "26px 22px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                transform: `translateY(${(1 - s) * 36}px) scale(${0.92 + s * 0.08})`,
-                opacity: s,
-              }}
-            >
+          {data.archNodes.map((node, i) => {
+            const s = spring({
+              frame: frame - (6 + i * stepInterval),
+              fps,
+              config: { damping: 13 },
+            });
+            return (
               <div
+                key={node.label}
                 style={{
-                  display: "inline-block",
-                  alignSelf: "flex-start",
-                  backgroundColor: node.color,
-                  color: "#ffffff",
-                  padding: "6px 14px",
-                  borderRadius: 999,
-                  fontSize: 14,
-                  fontWeight: 800,
+                  backgroundColor: node.bg,
+                  border: `2px solid ${node.color}`,
+                  borderRadius: 18,
+                  padding: "18px 18px",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between",
+                  transform: `scale(${0.92 + s * 0.08})`,
+                  opacity: s,
                 }}
               >
-                MODULE 0{i + 1}
-              </div>
-              <div>
                 <div
                   style={{
-                    fontSize: 27,
+                    alignSelf: "flex-start",
+                    backgroundColor: node.color,
+                    color: "#ffffff",
+                    padding: "4px 12px",
+                    borderRadius: 999,
+                    fontSize: 12,
                     fontWeight: 800,
-                    color: "#111827",
-                    marginBottom: 10,
                   }}
                 >
-                  {node.label}
+                  0{i + 1}
                 </div>
-                <div
-                  style={{
-                    fontSize: 19,
-                    fontWeight: 500,
-                    color: "#374151",
-                    lineHeight: 1.35,
-                  }}
-                >
-                  {node.sublabel}
+                <div>
+                  <div style={{ fontSize: 22, fontWeight: 800, color: "#111827", marginBottom: 4 }}>
+                    {node.label}
+                  </div>
+                  <div style={{ fontSize: 15, fontWeight: 500, color: "#374151", lineHeight: 1.3 }}>
+                    {node.sublabel}
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
+
+        <div style={{ flex: 0.95 }}>
+          <LiveProductMockup id={data.id} accent={data.accent} />
+        </div>
       </div>
     </SceneShell>
   );
 }
 
-// Scene 4: Tech Stack Pillars (525 - 705 frames / 6s)
+// Scene 4: Tech Stack Pillars
 function TechScene({ data }: { data: ProjectPromoProps }) {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
+
+  const colInterval = Math.floor(durationInFrames * 0.16);
 
   return (
     <SceneShell
@@ -530,9 +691,9 @@ function TechScene({ data }: { data: ProjectPromoProps }) {
     >
       <h2
         style={{
-          fontSize: 44,
+          fontSize: 42,
           fontWeight: 800,
-          margin: "0 0 32px 0",
+          margin: "0 0 28px 0",
           letterSpacing: "-0.02em",
         }}
       >
@@ -549,7 +710,7 @@ function TechScene({ data }: { data: ProjectPromoProps }) {
       >
         {data.techPillars.map((pillar, i) => {
           const s = spring({
-            frame: frame - i * 10,
+            frame: frame - (6 + i * colInterval),
             fps,
             config: { damping: 14 },
           });
@@ -561,17 +722,17 @@ function TechScene({ data }: { data: ProjectPromoProps }) {
                 border: "2px solid #e5e4de",
                 borderTop: `8px solid ${pillar.color}`,
                 borderRadius: 20,
-                padding: "26px 22px",
-                transform: `translateY(${(1 - s) * 30}px)`,
+                padding: "24px 20px",
+                transform: `translateY(${(1 - s) * 28}px)`,
                 opacity: s,
                 display: "flex",
                 flexDirection: "column",
-                gap: 16,
+                gap: 14,
               }}
             >
               <div
                 style={{
-                  fontSize: 17,
+                  fontSize: 16,
                   fontWeight: 800,
                   color: pillar.color,
                   letterSpacing: "0.05em",
@@ -587,8 +748,8 @@ function TechScene({ data }: { data: ProjectPromoProps }) {
                       backgroundColor: pillar.bg,
                       border: `1.5px solid ${pillar.color}33`,
                       borderRadius: 12,
-                      padding: "12px 14px",
-                      fontSize: 20,
+                      padding: "11px 14px",
+                      fontSize: 19,
                       fontWeight: 700,
                       color: "#111827",
                     }}
@@ -605,15 +766,18 @@ function TechScene({ data }: { data: ProjectPromoProps }) {
   );
 }
 
-// Scene 5: User Flow & Promo Outro (705 - 900 frames / 6.5s)
+// Scene 5: User Flow & Promo Outro
 function FlowOutroScene({ data }: { data: ProjectPromoProps }) {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
 
-  const lineProgress = interpolate(frame, [10, 95], [0, 100], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const lineProgress = interpolate(
+    frame,
+    [8, Math.floor(durationInFrames * 0.72)],
+    [0, 100],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
+  const stepInterval = Math.floor(durationInFrames * 0.16);
 
   return (
     <SceneShell
@@ -623,23 +787,22 @@ function FlowOutroScene({ data }: { data: ProjectPromoProps }) {
     >
       <h2
         style={{
-          fontSize: 44,
+          fontSize: 42,
           fontWeight: 800,
-          margin: "0 0 36px 0",
+          margin: "0 0 30px 0",
           letterSpacing: "-0.02em",
         }}
       >
         {data.flowTitle}
       </h2>
 
-      {/* Animated Progress Bar */}
       <div
         style={{
           position: "relative",
           height: 8,
           backgroundColor: "#e5e4de",
           borderRadius: 999,
-          marginBottom: 34,
+          marginBottom: 30,
           overflow: "hidden",
         }}
       >
@@ -663,7 +826,7 @@ function FlowOutroScene({ data }: { data: ProjectPromoProps }) {
       >
         {data.flowSteps.map((st, i) => {
           const s = spring({
-            frame: frame - i * 16,
+            frame: frame - (6 + i * stepInterval),
             fps,
             config: { damping: 14 },
           });
@@ -681,34 +844,34 @@ function FlowOutroScene({ data }: { data: ProjectPromoProps }) {
             >
               <div
                 style={{
-                  width: 40,
-                  height: 40,
+                  width: 38,
+                  height: 38,
                   borderRadius: "50%",
                   backgroundColor: st.color,
                   color: "#ffffff",
-                  fontSize: 20,
+                  fontSize: 19,
                   fontWeight: 800,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  marginBottom: 16,
+                  marginBottom: 14,
                 }}
               >
                 {i + 1}
               </div>
               <div
                 style={{
-                  fontSize: 23,
+                  fontSize: 22,
                   fontWeight: 800,
                   color: "#111827",
-                  marginBottom: 10,
+                  marginBottom: 8,
                 }}
               >
                 {st.step}
               </div>
               <div
                 style={{
-                  fontSize: 18,
+                  fontSize: 17,
                   fontWeight: 500,
                   color: "#4b5563",
                   lineHeight: 1.4,
@@ -721,17 +884,19 @@ function FlowOutroScene({ data }: { data: ProjectPromoProps }) {
         })}
       </div>
 
-      {/* Bottom Promo Signature */}
       <div
         style={{
-          marginTop: 22,
+          marginTop: 18,
           textAlign: "right",
-          fontSize: 18,
+          fontSize: 17,
           fontWeight: 700,
           color: "#6b7280",
-          opacity: interpolate(frame, [110, 140], [0, 1], {
-            extrapolateRight: "clamp",
-          }),
+          opacity: interpolate(
+            frame,
+            [Math.floor(durationInFrames * 0.65), Math.floor(durationInFrames * 0.85)],
+            [0, 1],
+            { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+          ),
         }}
       >
         Built by Ravinarayana U  •  github.com/Raviu123
@@ -741,45 +906,45 @@ function FlowOutroScene({ data }: { data: ProjectPromoProps }) {
 }
 
 export const ProjectPromoVideo: React.FC<ProjectPromoProps> = (props) => {
+  const [s0, s1, s2, s3, s4] = props.scenes;
+  const totalFrames = props.scenes.reduce((acc, s) => acc + s.durationFrames, 0);
+
   return (
     <AbsoluteFill style={{ backgroundColor: "#fafaf8" }}>
-      {/* Ambient promo chord bed + Voiceover Narration + Transition SFX */}
-      <Audio src={staticFile("audio/bg_ambient.wav")} volume={0.45} />
-      <Sequence from={12}>
-        <Audio src={staticFile(`audio/voice_${props.id}.mp3`)} volume={1.0} />
-      </Sequence>
-      <Sequence from={0}>
-        <Audio src={staticFile("audio/chime.wav")} volume={0.55} />
-      </Sequence>
-      <Sequence from={135}>
-        <Audio src={staticFile("audio/whoosh.wav")} volume={0.5} />
-      </Sequence>
-      <Sequence from={315}>
-        <Audio src={staticFile("audio/whoosh.wav")} volume={0.5} />
-      </Sequence>
-      <Sequence from={525}>
-        <Audio src={staticFile("audio/whoosh.wav")} volume={0.5} />
-      </Sequence>
-      <Sequence from={705}>
-        <Audio src={staticFile("audio/whoosh.wav")} volume={0.5} />
-      </Sequence>
-      <Sequence from={840}>
+      {/* Ambient background chord bed covering full exact duration */}
+      <Audio src={staticFile("audio/bg_ambient.wav")} volume={0.42} />
+
+      {/* Exact per-scene voiceover & SFX synced to each Sequence */}
+      {props.scenes.map((sc, idx) => (
+        <React.Fragment key={sc.key}>
+          <Sequence from={sc.startFrame + 6} durationInFrames={sc.durationFrames}>
+            <Audio src={staticFile(sc.file)} volume={1.0} />
+          </Sequence>
+          <Sequence from={sc.startFrame} durationInFrames={30}>
+            <Audio
+              src={staticFile(idx === 0 ? "audio/chime.wav" : "audio/whoosh.wav")}
+              volume={0.48}
+            />
+          </Sequence>
+        </React.Fragment>
+      ))}
+      <Sequence from={Math.max(0, totalFrames - 36)} durationInFrames={36}>
         <Audio src={staticFile("audio/chime.wav")} volume={0.45} />
       </Sequence>
 
-      <Sequence from={0} durationInFrames={135}>
+      <Sequence from={s0.startFrame} durationInFrames={s0.durationFrames}>
         <IntroScene data={props} />
       </Sequence>
-      <Sequence from={135} durationInFrames={180}>
+      <Sequence from={s1.startFrame} durationInFrames={s1.durationFrames}>
         <ProblemScene data={props} />
       </Sequence>
-      <Sequence from={315} durationInFrames={210}>
+      <Sequence from={s2.startFrame} durationInFrames={s2.durationFrames}>
         <ArchitectureScene data={props} />
       </Sequence>
-      <Sequence from={525} durationInFrames={180}>
+      <Sequence from={s3.startFrame} durationInFrames={s3.durationFrames}>
         <TechScene data={props} />
       </Sequence>
-      <Sequence from={705} durationInFrames={195}>
+      <Sequence from={s4.startFrame} durationInFrames={s4.durationFrames}>
         <FlowOutroScene data={props} />
       </Sequence>
     </AbsoluteFill>

@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import { ProjectPromoProps, ProjectPromoVideo } from "./PromoVideo";
+import audioMeta from "./audioMeta.json";
 
 const DATAVIZ_PROPS: ProjectPromoProps = {
   id: "datavizai",
@@ -93,6 +94,7 @@ const DATAVIZ_PROPS: ProjectPromoProps = {
     },
   ],
   metrics: ["DuckDB OLAP", "13 Chart Types", "Self-Correcting SQL"],
+  scenes: audioMeta.datavizai.scenes,
 };
 
 const OFFLINEDOC_PROPS: ProjectPromoProps = {
@@ -186,6 +188,7 @@ const OFFLINEDOC_PROPS: ProjectPromoProps = {
     },
   ],
   metrics: ["100% Offline", "ONNX + BM25 RRF", "C++17 JNI"],
+  scenes: audioMeta.offlinedocai.scenes,
 };
 
 const INTERVIEW_PROPS: ProjectPromoProps = {
@@ -279,6 +282,7 @@ const INTERVIEW_PROPS: ProjectPromoProps = {
     },
   ],
   metrics: ["Live Voice + Text", "Server-Graded", "JD-Tailored"],
+  scenes: audioMeta.interviewai.scenes,
 };
 
 export const RemotionRoot: React.FC = () => {
@@ -290,7 +294,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="DataVizAI"
         component={PromoComponent}
-        durationInFrames={900}
+        durationInFrames={audioMeta.datavizai.totalFrames}
         fps={30}
         width={1280}
         height={720}
@@ -299,7 +303,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="OfflineDocAI"
         component={PromoComponent}
-        durationInFrames={900}
+        durationInFrames={audioMeta.offlinedocai.totalFrames}
         fps={30}
         width={1280}
         height={720}
@@ -308,7 +312,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="InterviewAI"
         component={PromoComponent}
-        durationInFrames={900}
+        durationInFrames={audioMeta.interviewai.totalFrames}
         fps={30}
         width={1280}
         height={720}
