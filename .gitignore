@@ -2,6 +2,9 @@
 
 # dependencies
 /node_modules
+/video-studio/node_modules
+/video-studio/.venv
+/video-studio/.remotion
 /.pnp
 .pnp.*
 .yarn/*
