@@ -18,8 +18,8 @@ export function createMatteRoadTexture(): THREE.CanvasTexture {
     ctx.fillStyle = "#22242a";
     ctx.fillRect(0, 0, 512, 1024);
 
-    // Subtle aggregate grain
-    for (let i = 0; i < 6000; i++) {
+    // Subtle aggregate grain (kept compact for fast mobile startup)
+    for (let i = 0; i < 1200; i++) {
       const x = seededRandom(i * 3) * 512;
       const y = seededRandom(i * 3 + 1) * 1024;
       const shade = 26 + Math.floor(seededRandom(i * 3 + 2) * 24);
@@ -71,7 +71,7 @@ export function createSidewalkTexture(): THREE.CanvasTexture {
     ctx.fillRect(0, 0, 256, 512);
 
     // Concrete grain
-    for (let i = 0; i < 1800; i++) {
+    for (let i = 0; i < 600; i++) {
       const x = seededRandom(i * 5) * 256;
       const y = seededRandom(i * 5 + 1) * 512;
       const v = 70 + Math.floor(seededRandom(i * 5 + 2) * 30);

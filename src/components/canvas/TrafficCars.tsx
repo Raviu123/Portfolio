@@ -26,22 +26,50 @@ const CAR_COLORS = [
 const dummy = new THREE.Object3D();
 const tmpPos = new THREE.Vector3();
 const tmpTan = new THREE.Vector3();
-const tmpRight = new THREE.Vector3();
 
-export function TrafficCars() {
+const ROAD_SAMPLES = 240;
+const WHEEL_OFFSETS: readonly [number, number][] = [
+  [0.78, 1.05],
+  [-0.78, 1.05],
+  [0.78, -1.05],
+  [-0.78, -1.05],
+];
+
+export function TrafficCars({ isMobile = false }: { isMobile?: boolean }) {
   const bodyRef = useRef<THREE.InstancedMesh>(null);
   const cabinRef = useRef<THREE.InstancedMesh>(null);
   const wheelsRef = useRef<THREE.InstancedMesh>(null);
   const headLightRef = useRef<THREE.InstancedMesh>(null);
   const tailLightRef = useRef<THREE.InstancedMesh>(null);
 
+  const carCount = isMobile ? 8 : 14;
+
+  // Precompute road positions & tangents once to avoid per-frame spline arc-length lookups
+  const roadLut = useMemo(() => {
+    const pts: { x: number; z: number; tx: number; tz: number; rx: number; rz: number }[] = [];
+    for (let i = 0; i < ROAD_SAMPLES; i++) {
+      const t = i / ROAD_SAMPLES;
+      ROAD_CURVE.getPointAt(t, tmpPos);
+      ROAD_CURVE.getTangentAt(t, tmpTan).normalize();
+      pts.push({
+        x: tmpPos.x,
+        z: tmpPos.z,
+        tx: tmpTan.x,
+        tz: tmpTan.z,
+        rx: -tmpTan.z,
+        rz: tmpTan.x,
+      });
+    }
+    return pts;
+  }, []);
+
   const cars = useMemo<CarSpec[]>(() => {
     const list: CarSpec[] = [];
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < carCount; i++) {
       const lane: 1 | -1 = i % 2 === 0 ? 1 : -1;
       const color = CAR_COLORS[i % CAR_COLORS.length];
       list.push({
-        offsetT: (i / 14 + (i % 3) * 0.03) % 1,
+        offsetT: (i / carCount + (i % 3) * 0.03) % 1,
         speed: 0.02 + (i % 4) * 0.0045,
         lane,
         color,
@@ -49,7 +77,7 @@ export function TrafficCars() {
       });
     }
     return list;
-  }, []);
+  }, [carCount]);
 
   useEffect(() => {
     const color = new THREE.Color();
@@ -83,16 +111,15 @@ export function TrafficCars() {
           ? (car.offsetT + elapsed * car.speed) % 1
           : (1 + car.offsetT - ((elapsed * car.speed) % 1)) % 1;
 
-      ROAD_CURVE.getPointAt(rawT, tmpPos);
-      ROAD_CURVE.getTangentAt(rawT, tmpTan).normalize();
-      tmpRight.set(-tmpTan.z, 0, tmpTan.x).normalize();
-
-      tmpPos.addScaledVector(tmpRight, car.lane * 2.25);
+      const lutIdx = Math.floor(rawT * ROAD_SAMPLES) % ROAD_SAMPLES;
+      const sample = roadLut[lutIdx];
+      const px = sample.x + sample.rx * (car.lane * 2.25);
+      const pz = sample.z + sample.rz * (car.lane * 2.25);
 
       const yaw =
         car.lane === 1
-          ? Math.atan2(tmpTan.x, tmpTan.z)
-          : Math.atan2(-tmpTan.x, -tmpTan.z);
+          ? Math.atan2(sample.tx, sample.tz)
+          : Math.atan2(-sample.tx, -sample.tz);
 
       const fwdX = Math.sin(yaw);
       const fwdZ = Math.cos(yaw);
@@ -100,54 +127,41 @@ export function TrafficCars() {
       const rightZ = -Math.sin(yaw);
 
       // Car lower chassis
-      dummy.position.set(tmpPos.x, 0.44, tmpPos.z);
+      dummy.position.set(px, 0.44, pz);
       dummy.rotation.set(0, yaw, 0);
       dummy.scale.set(1.58, 0.5, 3.45);
       dummy.updateMatrix();
       bodyRef.current.setMatrixAt(i, dummy.matrix);
 
       // Tinted glass & roof cabin
-      dummy.position.set(tmpPos.x - fwdX * 0.12, 0.88, tmpPos.z - fwdZ * 0.12);
+      dummy.position.set(px - fwdX * 0.12, 0.88, pz - fwdZ * 0.12);
       dummy.scale.set(1.3, 0.44, 1.8);
       dummy.updateMatrix();
       cabinRef.current.setMatrixAt(i, dummy.matrix);
 
-      // 4 Wheels per car
-      const wheelOffsets = [
-        [0.78, 1.05],
-        [-0.78, 1.05],
-        [0.78, -1.05],
-        [-0.78, -1.05],
-      ];
-      wheelOffsets.forEach(([wx, wz], wIdx) => {
+      // 4 Wheels per car (plain loop avoids per-frame closure allocation)
+      for (let wIdx = 0; wIdx < 4; wIdx++) {
+        const [wx, wz] = WHEEL_OFFSETS[wIdx];
         dummy.position.set(
-          tmpPos.x + rightX * wx + fwdX * wz,
+          px + rightX * wx + fwdX * wz,
           0.26,
-          tmpPos.z + rightZ * wx + fwdZ * wz
+          pz + rightZ * wx + fwdZ * wz
         );
         dummy.rotation.set(0, yaw, Math.PI * 0.5);
         dummy.scale.set(0.52, 0.22, 0.52);
         dummy.updateMatrix();
-        wheelsRef.current!.setMatrixAt(i * 4 + wIdx, dummy.matrix);
-      });
+        wheelsRef.current.setMatrixAt(i * 4 + wIdx, dummy.matrix);
+      }
 
       // Headlights
       dummy.rotation.set(0, yaw, 0);
-      dummy.position.set(
-        tmpPos.x + fwdX * 1.73,
-        0.46,
-        tmpPos.z + fwdZ * 1.73
-      );
+      dummy.position.set(px + fwdX * 1.73, 0.46, pz + fwdZ * 1.73);
       dummy.scale.set(1.24, 0.14, 0.06);
       dummy.updateMatrix();
       headLightRef.current.setMatrixAt(i, dummy.matrix);
 
       // Taillights
-      dummy.position.set(
-        tmpPos.x - fwdX * 1.73,
-        0.48,
-        tmpPos.z - fwdZ * 1.73
-      );
+      dummy.position.set(px - fwdX * 1.73, 0.48, pz - fwdZ * 1.73);
       dummy.scale.set(1.24, 0.14, 0.06);
       dummy.updateMatrix();
       tailLightRef.current.setMatrixAt(i, dummy.matrix);

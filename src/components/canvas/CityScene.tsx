@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
@@ -17,15 +17,28 @@ export function CityScene() {
   const qualityTier = useNavigationStore((s) => s.qualityTier);
   const setQualityTier = useNavigationStore((s) => s.setQualityTier);
   const setIsSceneReady = useNavigationStore((s) => s.setIsSceneReady);
+  const conferenceProjectIndex = useNavigationStore(
+    (s) => s.conferenceProjectIndex
+  );
+  const conferencePhase = useNavigationStore((s) => s.conferencePhase);
   const isMobile = useMediaQuery("(max-width: 768px)");
+
+  const isInsideConference =
+    conferenceProjectIndex !== null && conferencePhase === "inside";
+
+  useEffect(() => {
+    if (isMobile && qualityTier === "high") {
+      setQualityTier("medium");
+    }
+  }, [isMobile, qualityTier, setQualityTier]);
 
   return (
     <div className="fixed inset-0 z-0 h-full w-full bg-[#140e24]">
       <Canvas
-        dpr={isMobile ? [1, 1.25] : [1, 1.5]}
+        dpr={isMobile ? 1 : [1, 1.5]}
         camera={{ fov: 48, near: 0.1, far: 360, position: [8, 26, 24] }}
         gl={{
-          antialias: true,
+          antialias: !isMobile,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.05,
@@ -46,11 +59,15 @@ export function CityScene() {
         />
 
         <Suspense fallback={null}>
-          <SpiderVerseSky />
           <CameraRig />
-          <NewYorkStreet />
-          <TrafficCars />
-          <SignboardsGroup />
+          {!isInsideConference && (
+            <>
+              <SpiderVerseSky />
+              <NewYorkStreet />
+              <TrafficCars isMobile={isMobile} />
+              <SignboardsGroup />
+            </>
+          )}
           <ConferenceBuildingsGroup />
         </Suspense>
       </Canvas>

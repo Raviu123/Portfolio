@@ -118,7 +118,7 @@ const SKY_FRAG = /* glsl */ `
       cloudUv = cloudUv * 1.15 + vec2(uTime * 0.014, uTime * 0.006);
 
       float n1 = fbm(cloudUv);
-      float n2 = fbm(cloudUv * 2.1 - vec2(uTime * 0.01, 0.0));
+      float n2 = uOctaves > 2.5 ? fbm(cloudUv * 2.1 - vec2(uTime * 0.01, 0.0)) : n1;
       float density = smoothstep(0.46, 0.82, n1 * 0.72 + n2 * 0.28);
 
       // Cloud sun-facing highlight vs cool shadowed base

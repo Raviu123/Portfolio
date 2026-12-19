@@ -76,14 +76,14 @@ function ConferenceBuilding({
     [project.hallName]
   );
 
-  // Create off-DOM HTMLVideoElement & THREE.VideoTexture once per building
+  // Lazy-load video only when this building is entered (saves mobile RAM & bandwidth)
   useEffect(() => {
-    if (typeof document === "undefined") return;
+    if (typeof document === "undefined" || !isThisBuilding) return;
     const video = document.createElement("video");
     video.src = project.promoVideo;
     video.loop = true;
     video.playsInline = true;
-    video.preload = "metadata";
+    video.preload = "auto";
     video.crossOrigin = "anonymous";
 
     const tex = new THREE.VideoTexture(video);
@@ -94,9 +94,10 @@ function ConferenceBuilding({
     videoRef.current = video;
     videoTexRef.current = tex;
 
-    if (screenMatRef.current) {
-      screenMatRef.current.map = tex;
-      screenMatRef.current.needsUpdate = true;
+    const mat = screenMatRef.current;
+    if (mat) {
+      mat.map = tex;
+      mat.needsUpdate = true;
     }
 
     return () => {
@@ -104,10 +105,13 @@ function ConferenceBuilding({
       video.removeAttribute("src");
       video.load();
       videoRef.current = null;
+      if (mat) {
+        mat.map = null;
+      }
       tex.dispose();
       videoTexRef.current = null;
     };
-  }, [project.promoVideo]);
+  }, [isThisBuilding, project.promoVideo]);
 
   // Control playback & audio when inside the conference hall
   useEffect(() => {
