@@ -37,6 +37,8 @@ export function HudOverlay() {
   const setIs2DMode = useNavigationStore((s) => s.setIs2DMode);
   const isMenuOpen = useNavigationStore((s) => s.isMenuOpen);
   const setIsMenuOpen = useNavigationStore((s) => s.setIsMenuOpen);
+  const isMusicEnabled = useNavigationStore((s) => s.isMusicEnabled);
+  const setIsMusicEnabled = useNavigationStore((s) => s.setIsMusicEnabled);
 
   const current = SIGNBOARD_STOPS[activeStop] ?? SIGNBOARD_STOPS[0];
 
@@ -80,6 +82,20 @@ export function HudOverlay() {
 
         {/* Right Controls */}
         <div className="pointer-events-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsMusicEnabled(!isMusicEnabled)}
+            aria-label={isMusicEnabled ? "Mute background music" : "Play background music"}
+            title={isMusicEnabled ? "Mute Music" : "Play Music"}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-zinc-950/70 text-zinc-200 shadow-lg shadow-black/20 backdrop-blur-xl transition hover:bg-zinc-900/80 hover:text-white"
+          >
+            {isMusicEnabled ? (
+              <Volume2 className="h-3.5 w-3.5 text-zinc-200" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5 text-zinc-500" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={() => setIs2DMode(!is2DMode)}

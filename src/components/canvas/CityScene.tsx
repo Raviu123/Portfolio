@@ -35,10 +35,10 @@ export function CityScene() {
   return (
     <div className="fixed inset-0 z-0 h-full w-full bg-[#140e24]">
       <Canvas
-        dpr={isMobile ? 1 : [1, 1.5]}
+        dpr={isMobile ? [1.5, 2] : [1, 1.5]}
         camera={{ fov: 48, near: 0.1, far: 360, position: [8, 26, 24] }}
         gl={{
-          antialias: !isMobile,
+          antialias: true,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.05,

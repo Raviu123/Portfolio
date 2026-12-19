@@ -26,6 +26,7 @@ interface NavigationState {
   is2DMode: boolean;
   isSceneReady: boolean;
   isMenuOpen: boolean;
+  isMusicEnabled: boolean;
 
   setActiveStop: (index: number) => void;
   setDwellProgress: (progress: number) => void;
@@ -48,6 +49,7 @@ interface NavigationState {
   setIs2DMode: (enabled: boolean) => void;
   setIsSceneReady: (ready: boolean) => void;
   setIsMenuOpen: (open: boolean) => void;
+  setIsMusicEnabled: (enabled: boolean) => void;
 }
 
 const MAX_STOP = SIGNBOARD_STOPS.length - 1;
@@ -68,6 +70,7 @@ export const useNavigationStore = create<NavigationState>((set) => ({
   is2DMode: false,
   isSceneReady: false,
   isMenuOpen: false,
+  isMusicEnabled: true,
 
   setActiveStop: (index) =>
     set({
@@ -157,4 +160,5 @@ export const useNavigationStore = create<NavigationState>((set) => ({
   setIs2DMode: (is2DMode) => set({ is2DMode }),
   setIsSceneReady: (isSceneReady) => set({ isSceneReady }),
   setIsMenuOpen: (isMenuOpen) => set({ isMenuOpen }),
+  setIsMusicEnabled: (isMusicEnabled) => set({ isMusicEnabled }),
 }));

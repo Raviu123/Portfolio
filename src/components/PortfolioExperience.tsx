@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { HudOverlay } from "@/components/ui/HudOverlay";
 import { MobileControls } from "@/components/ui/MobileControls";
 import { ProjectDrawer } from "@/components/ui/ProjectDrawer";
+import { AmbientMusicPlayer } from "@/components/ui/AmbientMusicPlayer";
 import { Fallback2DView } from "@/components/ui/Fallback2DView";
 import { useScrollNavigation } from "@/hooks/useScrollNavigation";
 import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";
@@ -57,6 +58,7 @@ export function PortfolioExperience() {
       <HudOverlay />
       <MobileControls />
       <ProjectDrawer />
+      <AmbientMusicPlayer />
     </div>
   );
 }
