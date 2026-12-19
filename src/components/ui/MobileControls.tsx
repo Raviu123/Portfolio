@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Copy,
   Check,
   ArrowUpRight,
@@ -36,6 +38,8 @@ export function MobileControls() {
   const is2DMode = useNavigationStore((s) => s.is2DMode);
 
   const [copied, setCopied] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const touchStartY = useRef<number | null>(null);
 
   if (is2DMode) return null;
 
@@ -107,19 +111,52 @@ export function MobileControls() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2.5 p-3 pb-4 md:hidden">
-      {/* Clean Glass Info Card for Mobile Readability */}
+      {/* Collapsible Glass Info Card (~25% total bottom footprint by default, expands to ~40vh) */}
       <div
         data-scrollable="true"
-        className="pointer-events-auto max-h-[38vh] overflow-y-auto rounded-2xl border border-white/10 bg-zinc-950/80 p-4 text-zinc-100 shadow-2xl shadow-black/40 backdrop-blur-xl"
+        className={`pointer-events-auto rounded-2xl border border-white/10 bg-zinc-950/85 px-4 pb-3 pt-2 text-zinc-100 shadow-2xl shadow-black/40 backdrop-blur-xl transition-all duration-300 ${
+          isExpanded
+            ? "max-h-[40vh] overflow-y-auto"
+            : "max-h-[17vh] overflow-hidden"
+        }`}
       >
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs font-medium text-zinc-400">
-            {current.label}
-          </span>
-          <span className="text-[11px] text-zinc-500">
-            {current.index + 1} / {SIGNBOARD_STOPS.length}
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsExpanded((prev) => !prev)}
+          onTouchStart={(e) => {
+            e.stopPropagation();
+            touchStartY.current = e.touches[0]?.clientY ?? null;
+          }}
+          onTouchEnd={(e) => {
+            e.stopPropagation();
+            const endY = e.changedTouches[0]?.clientY;
+            if (touchStartY.current !== null && endY !== undefined) {
+              const dy = touchStartY.current - endY;
+              if (dy > 20) setIsExpanded(true);
+              else if (dy < -20) setIsExpanded(false);
+            }
+            touchStartY.current = null;
+          }}
+          aria-label={isExpanded ? "Collapse details" : "Expand details"}
+          className="mb-1.5 flex w-full flex-col items-center gap-1.5 pt-0.5 text-left"
+        >
+          <span className="h-1 w-9 rounded-full bg-white/25" />
+          <div className="flex w-full items-center justify-between">
+            <span className="text-xs font-medium text-zinc-300">
+              {current.label}
+            </span>
+            <span className="flex items-center gap-1 text-[11px] text-zinc-400">
+              <span>
+                {current.index + 1} / {SIGNBOARD_STOPS.length}
+              </span>
+              {isExpanded ? (
+                <ChevronDown className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronUp className="h-3.5 w-3.5" />
+              )}
+            </span>
+          </div>
+        </button>
 
         {current.id === "hero" && (
           <div>
@@ -139,7 +176,7 @@ export function MobileControls() {
             <p className="text-xs leading-relaxed text-zinc-300">
               {PORTFOLIO_DATA.owner.bio}
             </p>
-            <div className="mt-3 grid grid-cols-3 gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2">
               {PORTFOLIO_DATA.owner.stats.map((st) => (
                 <div
                   key={st.label}
@@ -187,14 +224,27 @@ export function MobileControls() {
                 <p className="text-xs leading-relaxed text-zinc-300">
                   {proj.description}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => enterConference(current.projectIndex!)}
-                  className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium text-white"
-                >
-                  <span>View More — Enter Conference Hall</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-zinc-300" />
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => enterConference(current.projectIndex!)}
+                    className="flex flex-1 items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium text-white"
+                  >
+                    <span>View More — Enter Hall</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-zinc-300" />
+                  </button>
+                  {proj.githubUrl && (
+                    <a
+                      href={proj.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium text-zinc-200"
+                    >
+                      <GithubIcon className="h-3.5 w-3.5" />
+                      <span>GitHub</span>
+                    </a>
+                  )}
+                </div>
               </div>
             );
           })()}
@@ -214,9 +264,14 @@ export function MobileControls() {
                     {exp.period}
                   </span>
                 </div>
-                <div className="mt-0.5 text-[11px] text-zinc-400">
-                  {exp.company} — {exp.highlights[0]}
+                <div className="mt-0.5 text-[11px] font-medium text-zinc-300">
+                  {exp.company} · {exp.location}
                 </div>
+                <ul className="mt-1.5 space-y-1 text-[11px] leading-snug text-zinc-400">
+                  {exp.highlights.map((hl) => (
+                    <li key={hl}>• {hl}</li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>

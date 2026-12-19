@@ -1,14 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Copy,
-  Check,
   ArrowUpRight,
   Layers,
-  Mail,
   Menu,
   Pause,
   Play,
@@ -18,8 +14,8 @@ import {
   LogOut,
   X,
 } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "./SocialIcons";
 import { PORTFOLIO_DATA, SIGNBOARD_STOPS } from "@/data/portfolio";
+import { GithubIcon } from "./SocialIcons";
 import { useNavigationStore } from "@/store/useNavigationStore";
 
 export function HudOverlay() {
@@ -42,18 +38,7 @@ export function HudOverlay() {
   const isMenuOpen = useNavigationStore((s) => s.isMenuOpen);
   const setIsMenuOpen = useNavigationStore((s) => s.setIsMenuOpen);
 
-  const [copied, setCopied] = useState(false);
   const current = SIGNBOARD_STOPS[activeStop] ?? SIGNBOARD_STOPS[0];
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(PORTFOLIO_DATA.owner.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignore clipboard failures
-    }
-  };
 
   return (
     <>
@@ -172,59 +157,30 @@ export function HudOverlay() {
           <div className="pointer-events-auto flex flex-col gap-2.5">
             {current.projectIndex !== undefined &&
               PORTFOLIO_DATA.projects[current.projectIndex] && (
-                <button
-                  type="button"
-                  onClick={() => enterConference(current.projectIndex!)}
-                  className="flex items-center gap-1.5 self-start rounded-full bg-white px-4 py-2 text-xs font-medium text-zinc-950 shadow-lg shadow-black/20 transition hover:bg-zinc-200"
-                >
-                  <span>
-                    View More — Enter {PORTFOLIO_DATA.projects[current.projectIndex].title} Hall
-                  </span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </button>
-              )}
-
-            {current.id === "contact" && (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-medium text-zinc-950 shadow-lg shadow-black/20 transition hover:bg-zinc-200"
-                >
-                  {copied ? (
-                    <Check className="h-3.5 w-3.5" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" />
+                <div className="flex items-center gap-2 self-start">
+                  <button
+                    type="button"
+                    onClick={() => enterConference(current.projectIndex!)}
+                    className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-medium text-zinc-950 shadow-lg shadow-black/20 transition hover:bg-zinc-200"
+                  >
+                    <span>
+                      View More — Enter {PORTFOLIO_DATA.projects[current.projectIndex].title} Hall
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                  {PORTFOLIO_DATA.projects[current.projectIndex].githubUrl && (
+                    <a
+                      href={PORTFOLIO_DATA.projects[current.projectIndex].githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-1.5 rounded-full border border-white/10 bg-zinc-950/75 px-3.5 py-2 text-xs font-medium text-zinc-200 shadow-lg shadow-black/20 backdrop-blur-xl transition hover:bg-zinc-900"
+                    >
+                      <GithubIcon className="h-3.5 w-3.5 text-zinc-400" />
+                      <span>GitHub</span>
+                    </a>
                   )}
-                  <span>{copied ? "Copied" : PORTFOLIO_DATA.owner.email}</span>
-                </button>
-                <a
-                  href={`mailto:${PORTFOLIO_DATA.owner.email}`}
-                  className="flex items-center gap-1.5 rounded-full border border-white/10 bg-zinc-950/75 px-3.5 py-2 text-xs font-medium text-zinc-200 shadow-lg shadow-black/20 backdrop-blur-xl transition hover:bg-zinc-900"
-                >
-                  <Mail className="h-3.5 w-3.5 text-zinc-400" />
-                  <span>Email</span>
-                </a>
-                <a
-                  href={PORTFOLIO_DATA.owner.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-1.5 rounded-full border border-white/10 bg-zinc-950/75 px-3.5 py-2 text-xs font-medium text-zinc-200 shadow-lg shadow-black/20 backdrop-blur-xl transition hover:bg-zinc-900"
-                >
-                  <GithubIcon className="h-3.5 w-3.5 text-zinc-400" />
-                  <span>GitHub</span>
-                </a>
-                <a
-                  href={PORTFOLIO_DATA.owner.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-1.5 rounded-full border border-white/10 bg-zinc-950/75 px-3.5 py-2 text-xs font-medium text-zinc-200 shadow-lg shadow-black/20 backdrop-blur-xl transition hover:bg-zinc-900"
-                >
-                  <LinkedinIcon className="h-3.5 w-3.5 text-zinc-400" />
-                  <span>LinkedIn</span>
-                </a>
-              </div>
-            )}
+                </div>
+              )}
 
             <div className="flex items-center gap-2.5 self-start rounded-full border border-white/10 bg-zinc-950/70 px-4 py-2 text-xs text-zinc-400 shadow-lg shadow-black/20 backdrop-blur-xl">
               <span className="font-medium text-zinc-200">

@@ -89,11 +89,10 @@ export const PORTFOLIO_DATA = {
     location: "Mangalore, India",
     phone: "+91 9037152399",
     availability: "MCA Student (2025–2027) • Open to Full-Stack & AI Roles",
-    bio: "MCA student and AI-focused software engineer building full-stack AI applications with Python, FastAPI, Next.js, PostgreSQL, and cloud infrastructure. Focused on agentic AI, hybrid RAG, and on-device machine learning. 1st-place winner at CodeSprint 2026 (national-level hackathon, 45 teams).",
+    bio: "MCA student and AI-focused software engineer building full-stack AI applications with Python, FastAPI, Next.js, PostgreSQL, and cloud infrastructure. Focused on agentic AI, hybrid RAG, and on-device machine learning. 1st-place winner at CodeSprint 2026.",
     stats: [
       { label: "CodeSprint 2026", value: "1st" },
       { label: "MCA SGPA", value: "8.6" },
-      { label: "Hackathon Teams", value: "45" },
     ],
     email: "ravinarayanau2@gmail.com",
     github: "https://github.com/Raviu123",
@@ -152,7 +151,7 @@ export const PORTFOLIO_DATA = {
       ],
       tech: ["Next.js 15", "FastAPI", "DuckDB", "PostgreSQL", "Redis", "Pandas", "Recharts"],
       accent: "#2563eb",
-      githubUrl: "https://github.com/Raviu123",
+      githubUrl: "https://github.com/Raviu123/datavizAI-v2",
       metrics: "DuckDB OLAP • 13 Chart Types • 6-Tier Agent",
       caseStudy: [
         {
@@ -249,7 +248,7 @@ export const PORTFOLIO_DATA = {
       ],
       tech: ["Kotlin", "C++17 JNI", "llama.cpp", "ONNX Runtime", "Room DB", "Hybrid RAG"],
       accent: "#0d9488",
-      githubUrl: "https://github.com/Raviu123",
+      githubUrl: "https://github.com/Raviu123/AndroidEdgeRagApp",
       metrics: "100% Offline • ONNX + BM25 RRF • 0.5B–1.5B SLMs",
       caseStudy: [
         {
@@ -346,7 +345,7 @@ export const PORTFOLIO_DATA = {
       ],
       tech: ["Next.js 15", "FastAPI", "Supabase", "Vapi Voice SDK", "OpenAI"],
       accent: "#7c3aed",
-      githubUrl: "https://github.com/Raviu123",
+      githubUrl: "https://github.com/Raviu123/AiRecruterAgent",
       metrics: "Live Voice + Text • Server-Graded • JD-Aware",
       caseStudy: [
         {
@@ -433,20 +432,20 @@ export const PORTFOLIO_DATA = {
       role: "Software Engineer Intern",
       company: "Aethosdata",
       period: "Sep 2026 – Present",
-      location: "Mangalore",
+      location: "Remote",
       highlights: [
-        "Engineered AI human-in-the-loop ingestion pipeline for multi-jurisdictional statutes.",
-        "Automated regulatory monitoring, amendment detection & citation-backed hybrid RAG Q&A on AWS.",
+        "Engineered an AI-powered, human-in-the-loop ingestion pipeline to transform multi-jurisdictional statutes into a structured, version-controlled, and queryable legal knowledge base.",
+        "Automated end-to-end regulatory monitoring by tracking regulator sources, detecting amendments, generating LLM-powered summaries, and delivering citation-backed legal Q&A through a hybrid RAG agent and automated AWS deployments.",
       ],
     },
     {
       role: "Software Engineering Intern",
       company: "BrandVelocity.ai",
       period: "Aug 2025 – Dec 2025",
-      location: "Remote",
+      location: "Bengaluru",
       highlights: [
-        "Built multi-agent LangChain & LangGraph pipeline to research brands and generate Brand DNA.",
-        "Developed FastAPI + Next.js services, social publishing & GCP Cloud Run / Cloud SQL deployments.",
+        "Built a multi-agent AI pipeline using LangChain and LangGraph, orchestrating specialized agents to research brand websites and external sources and generate structured Brand DNA.",
+        "Developed FastAPI backend services and Next.js integrations, implementing database operations and Facebook/Instagram publishing; deployed services on GCP using Cloud Run, Compute Engine, Cloud SQL, and Cloud Storage.",
       ],
     },
   ] satisfies ExperienceItem[],

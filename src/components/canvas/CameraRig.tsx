@@ -42,6 +42,25 @@ function localToWorld(
   return out.set(x, y, z).applyAxisAngle(UP_AXIS, rotationY).add(origin);
 }
 
+function fitBoardInPortrait(
+  camPos: THREE.Vector3,
+  lookPos: THREE.Vector3,
+  boardWidth: number,
+  fovDeg: number,
+  aspect: number
+) {
+  // Tighter horizontal margin so the board fills ~94% of mobile width with larger readable text
+  const halfWidthWithMargin = boardWidth * 0.5 + 0.18;
+  const tanHalfV = Math.tan(THREE.MathUtils.degToRad(fovDeg * 0.5));
+  const requiredDist = halfWidthWithMargin / Math.max(0.24, aspect * tanHalfV);
+  const currentDist = camPos.distanceTo(lookPos);
+  const extraDist = Math.max(0, requiredDist - currentDist);
+  pullBackVec.copy(camPos).sub(lookPos).normalize();
+  camPos.addScaledVector(pullBackVec, extraDist);
+  camPos.y += 0.25;
+  lookPos.y -= 0.72;
+}
+
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
@@ -94,12 +113,12 @@ export function CameraRig() {
     const desiredFov =
       conferenceProjectIndex !== null
         ? isPortrait
-          ? 56
+          ? 78
           : 45
         : introPhase !== "arrived"
           ? 48
           : isPortrait
-            ? 54
+            ? 56
             : 40;
     if (Math.abs(perspCam.fov - desiredFov) > 0.1) {
       perspCam.fov = THREE.MathUtils.lerp(perspCam.fov, desiredFov, 0.08);
@@ -123,7 +142,7 @@ export function CameraRig() {
           conf.rotationY,
           0,
           isPortrait ? 2.6 : 2.5,
-          isPortrait ? -3.8 : -2.6,
+          isPortrait ? -5.35 : -2.6,
           confInsidePos
         );
         localToWorld(confOrigin, conf.rotationY, 0, 3.05, 5.64, confInsideLook);
@@ -224,11 +243,7 @@ export function CameraRig() {
       stop0Look.set(...firstStop.cameraLookAt);
 
       if (isPortrait) {
-        pullBackVec.copy(stop0Pos).sub(stop0Look).normalize();
-        const extraDist = THREE.MathUtils.clamp((1 - aspect) * 4.8, 1.4, 2.9);
-        stop0Pos.addScaledVector(pullBackVec, extraDist);
-        stop0Pos.y += 0.25;
-        stop0Look.y -= 0.7;
+        fitBoardInPortrait(stop0Pos, stop0Look, firstStop.boardSize[0], 56, aspect);
       }
 
       targetPos.copy(AERIAL_CAM_POS).lerp(stop0Pos, e);
@@ -269,11 +284,7 @@ export function CameraRig() {
     targetLook.lerp(roadCamLook, transitWeight);
 
     if (isPortrait) {
-      pullBackVec.copy(targetPos).sub(targetLook).normalize();
-      const extraDist = THREE.MathUtils.clamp((1 - aspect) * 4.8, 1.4, 2.9);
-      targetPos.addScaledVector(pullBackVec, extraDist);
-      targetPos.y += 0.25;
-      targetLook.y -= 0.7;
+      fitBoardInPortrait(targetPos, targetLook, stop.boardSize[0], desiredFov, aspect);
     } else {
       targetPos.x += pointer.x * 0.28;
       targetPos.y += pointer.y * 0.15;

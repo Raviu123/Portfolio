@@ -3,120 +3,108 @@
     "scenes": [
       {
         "key": "intro",
-        "file": "audio/voice_datavizai_0_intro.mp3",
-        "startFrame": 0,
-        "durationFrames": 121,
-        "voiceSec": 3.46
+        "file": "audio/launch_datavizai_0_intro.mp3",
+        "durationFrames": 170,
+        "voiceSec": 4.62
       },
       {
         "key": "problem",
-        "file": "audio/voice_datavizai_1_problem.mp3",
-        "startFrame": 121,
-        "durationFrames": 225,
-        "voiceSec": 6.92
+        "file": "audio/launch_datavizai_1_problem.mp3",
+        "durationFrames": 263,
+        "voiceSec": 7.69
       },
       {
-        "key": "built",
-        "file": "audio/voice_datavizai_2_built.mp3",
-        "startFrame": 346,
-        "durationFrames": 294,
-        "voiceSec": 9.23
+        "key": "showcase",
+        "file": "audio/launch_datavizai_2_showcase.mp3",
+        "durationFrames": 355,
+        "voiceSec": 10.77
       },
       {
-        "key": "tech",
-        "file": "audio/voice_datavizai_3_tech.mp3",
-        "startFrame": 640,
-        "durationFrames": 236,
-        "voiceSec": 7.31
+        "key": "stack",
+        "file": "audio/launch_datavizai_3_stack.mp3",
+        "durationFrames": 217,
+        "voiceSec": 6.15
       },
       {
-        "key": "flow",
-        "file": "audio/voice_datavizai_4_flow.mp3",
-        "startFrame": 876,
-        "durationFrames": 198,
-        "voiceSec": 5.38
+        "key": "outro",
+        "file": "audio/launch_datavizai_4_outro.mp3",
+        "durationFrames": 227,
+        "voiceSec": 6.15
       }
     ],
-    "totalFrames": 1074
+    "totalFrames": 1172,
+    "transitionFrames": 15
   },
   "offlinedocai": {
     "scenes": [
       {
         "key": "intro",
-        "file": "audio/voice_offlinedocai_0_intro.mp3",
-        "startFrame": 0,
-        "durationFrames": 167,
-        "voiceSec": 5.0
+        "file": "audio/launch_offlinedocai_0_intro.mp3",
+        "durationFrames": 147,
+        "voiceSec": 3.85
       },
       {
         "key": "problem",
-        "file": "audio/voice_offlinedocai_1_problem.mp3",
-        "startFrame": 167,
-        "durationFrames": 236,
-        "voiceSec": 7.31
-      },
-      {
-        "key": "built",
-        "file": "audio/voice_offlinedocai_2_built.mp3",
-        "startFrame": 403,
-        "durationFrames": 259,
+        "file": "audio/launch_offlinedocai_1_problem.mp3",
+        "durationFrames": 274,
         "voiceSec": 8.08
       },
       {
-        "key": "tech",
-        "file": "audio/voice_offlinedocai_3_tech.mp3",
-        "startFrame": 662,
-        "durationFrames": 294,
-        "voiceSec": 9.23
+        "key": "showcase",
+        "file": "audio/launch_offlinedocai_2_showcase.mp3",
+        "durationFrames": 401,
+        "voiceSec": 12.31
       },
       {
-        "key": "flow",
-        "file": "audio/voice_offlinedocai_4_flow.mp3",
-        "startFrame": 956,
-        "durationFrames": 233,
-        "voiceSec": 6.54
+        "key": "stack",
+        "file": "audio/launch_offlinedocai_3_stack.mp3",
+        "durationFrames": 332,
+        "voiceSec": 10.0
+      },
+      {
+        "key": "outro",
+        "file": "audio/launch_offlinedocai_4_outro.mp3",
+        "durationFrames": 169,
+        "voiceSec": 4.23
       }
     ],
-    "totalFrames": 1189
+    "totalFrames": 1263,
+    "transitionFrames": 15
   },
   "interviewai": {
     "scenes": [
       {
         "key": "intro",
-        "file": "audio/voice_interviewai_0_intro.mp3",
-        "startFrame": 0,
-        "durationFrames": 179,
-        "voiceSec": 5.38
+        "file": "audio/launch_interviewai_0_intro.mp3",
+        "durationFrames": 182,
+        "voiceSec": 5.0
       },
       {
         "key": "problem",
-        "file": "audio/voice_interviewai_1_problem.mp3",
-        "startFrame": 179,
-        "durationFrames": 225,
-        "voiceSec": 6.92
+        "file": "audio/launch_interviewai_1_problem.mp3",
+        "durationFrames": 228,
+        "voiceSec": 6.54
       },
       {
-        "key": "built",
-        "file": "audio/voice_interviewai_2_built.mp3",
-        "startFrame": 404,
-        "durationFrames": 248,
-        "voiceSec": 7.69
+        "key": "showcase",
+        "file": "audio/launch_interviewai_2_showcase.mp3",
+        "durationFrames": 344,
+        "voiceSec": 10.38
       },
       {
-        "key": "tech",
-        "file": "audio/voice_interviewai_3_tech.mp3",
-        "startFrame": 652,
-        "durationFrames": 236,
-        "voiceSec": 7.31
+        "key": "stack",
+        "file": "audio/launch_interviewai_3_stack.mp3",
+        "durationFrames": 274,
+        "voiceSec": 8.08
       },
       {
-        "key": "flow",
-        "file": "audio/voice_interviewai_4_flow.mp3",
-        "startFrame": 888,
-        "durationFrames": 163,
-        "voiceSec": 4.23
+        "key": "outro",
+        "file": "audio/launch_interviewai_4_outro.mp3",
+        "durationFrames": 158,
+        "voiceSec": 3.85
       }
     ],
-    "totalFrames": 1051
+    "totalFrames": 1126,
+    "transitionFrames": 15
   }
 }

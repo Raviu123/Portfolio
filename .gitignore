@@ -5,6 +5,7 @@
 /video-studio/node_modules
 /video-studio/.venv
 /video-studio/.remotion
+/video-studio/.agents
 /.pnp
 .pnp.*
 .yarn/*

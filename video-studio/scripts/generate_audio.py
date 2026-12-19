@@ -13,6 +13,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 SAMPLE_RATE = 44100
 FPS = 30
+TRANSITION_FRAMES = 15
 
 
 def write_wav(filename: str, samples: list[float]):
@@ -30,35 +31,35 @@ def write_wav(filename: str, samples: list[float]):
 
 
 def gen_sfx():
-    # 1. Soft transition whoosh (0.45s)
-    dur = 0.45
+    # 1. Clean transition whoosh (0.42s)
+    dur = 0.42
     n = int(SAMPLE_RATE * dur)
     whoosh = []
     prev = 0.0
     for i in range(n):
         t = i / n
-        env = math.sin(math.pi * t) ** 1.6
+        env = math.sin(math.pi * t) ** 1.7
         noise = random.uniform(-1.0, 1.0)
         alpha = 0.04 + 0.16 * math.sin(math.pi * t)
         prev = prev + alpha * (noise - prev)
-        whoosh.append(prev * env * 0.4)
+        whoosh.append(prev * env * 0.38)
     write_wav("whoosh.wav", whoosh)
 
-    # 2. Clean UI pop (0.14s)
+    # 2. Crisp UI pop (0.14s)
     dur = 0.14
     n = int(SAMPLE_RATE * dur)
     pop = []
     phase = 0.0
     for i in range(n):
         t = i / n
-        freq = 540 * math.exp(-t * 5.0) + 180
+        freq = 560 * math.exp(-t * 5.2) + 190
         phase += 2 * math.pi * freq / SAMPLE_RATE
         env = math.exp(-t * 18.0) * min(1.0, t * 25)
-        pop.append(math.sin(phase) * env * 0.3)
+        pop.append(math.sin(phase) * env * 0.28)
     write_wav("pop.wav", pop)
 
-    # 3. Warm promo chime (0.9s)
-    dur = 0.9
+    # 3. Launch chime (0.95s)
+    dur = 0.95
     n = int(SAMPLE_RATE * dur)
     chime = []
     freqs = [523.25, 659.25, 783.99, 1046.50]
@@ -69,13 +70,13 @@ def gen_sfx():
             delay = idx * 0.055
             if t >= delay:
                 lt = t - delay
-                env = math.exp(-lt * 4.2) * min(1.0, lt * 60)
+                env = math.exp(-lt * 4.0) * min(1.0, lt * 60)
                 val += math.sin(2 * math.pi * f * lt) * env * 0.16
         chime.append(val)
     write_wav("chime.wav", chime)
 
-    # 4. 50s subtle ambient promo chord bed
-    dur = 50.0
+    # 4. 55s warm launch-video ambient chord bed
+    dur = 55.0
     n = int(SAMPLE_RATE * dur)
     chords = [
         [261.63, 329.63, 392.00],  # C major
@@ -90,10 +91,10 @@ def gen_sfx():
         chord_t = t % 3.75
         pad_env = math.sin(math.pi * min(1.0, chord_t / 3.75)) ** 0.45
         beat_t = t % 0.5
-        pulse = 0.72 + 0.28 * math.exp(-beat_t * 6.0)
+        pulse = 0.74 + 0.26 * math.exp(-beat_t * 6.0)
         val = 0.0
         for f in chords[chord_idx]:
-            val += math.sin(2 * math.pi * f * t) * 0.028
+            val += math.sin(2 * math.pi * f * t) * 0.026
         fade_io = min(1.0, t / 0.8) * min(1.0, (dur - t) / 1.5)
         bg.append(val * pad_env * pulse * fade_io)
     write_wav("bg_ambient.wav", bg)
@@ -101,66 +102,69 @@ def gen_sfx():
 
 SCENE_SCRIPTS = {
     "datavizai": [
-        ("intro", "Meet DataViz AI — your autonomous AI data analyst."),
+        (
+            "intro",
+            "Stop wrestling spreadsheets. Meet DataViz AI — your autonomous AI data analyst.",
+        ),
         (
             "problem",
-            "Teams waste hours cleaning spreadsheets, writing tricky SQL, and switching tools just to find out why metrics changed.",
+            "Teams waste hours cleaning messy files, writing tricky SQL, and staring at static charts that never explain why numbers changed.",
         ),
         (
-            "built",
-            "DataViz AI solves this in one workspace. Drop in any dataset, and an autonomous ReAct agent writes, executes, and self-corrects DuckDB SQL in milliseconds.",
+            "showcase",
+            "Drop in any CSV or Parquet file. An autonomous ReAct agent writes, executes, and self-corrects DuckDB SQL in milliseconds, while rendering thirteen live charts and forensic root-cause answers.",
         ),
         (
-            "tech",
-            "Powered by Next.js 15, FastAPI, DuckDB, PostgreSQL, and Redis, it renders thirteen interactive charts and streams forensic root-cause insights.",
+            "stack",
+            "Engineered with Next.js 15, FastAPI, embedded DuckDB OLAP, PostgreSQL, and Redis for sub-millisecond analytics at scale.",
         ),
         (
-            "flow",
-            "Upload your data, ask in plain English, and turn raw numbers into executive decisions.",
+            "outro",
+            "Upload your data, ask in plain English, and turn raw rows into executive decisions. DataViz AI.",
         ),
     ],
     "offlinedocai": [
         (
             "intro",
-            "Introducing OfflineDocAI — a one hundred percent offline, privacy-first document assistant for Android.",
+            "Your private documents don't belong in the cloud. Introducing OfflineDocAI.",
         ),
         (
             "problem",
-            "Confidential legal, medical, and work files cannot be uploaded to cloud AI, and cloud assistants fail completely without internet.",
+            "Confidential legal, medical, and work files can't be sent to external servers—and cloud AI stops working the moment you lose signal.",
         ),
         (
-            "built",
-            "OfflineDocAI runs the entire RAG pipeline locally on your phone, blending semantic vector search with keyword matching for accurate, grounded answers.",
+            "showcase",
+            "OfflineDocAI runs the entire RAG pipeline right on your Android phone. It chunks PDFs locally, blends ONNX vector search with BM25, and streams grounded answers with exact page citations—even in airplane mode.",
         ),
         (
-            "tech",
-            "Built with Kotlin, a C plus plus seventeen JNI bridge, Microsoft ONNX Runtime, and llama dot cpp, it runs quantized language models right on-device.",
+            "stack",
+            "Built from the ground up in Kotlin and C plus plus seventeen JNI, uniting Room DB, Microsoft ONNX Runtime, and llama dot cpp on ARM NEON.",
         ),
         (
-            "flow",
-            "Import any PDF or Word file once, ask questions anywhere—even in airplane mode—and get verified page citations.",
+            "outro",
+            "Import once. Ask anything anywhere. Verified answers, one hundred percent offline.",
         ),
     ],
     "interviewai": [
         (
             "intro",
-            "Welcome to the AI Interview Prep Platform — built to make candidates truly interview-ready.",
+            "Reading flashcards won't pass a live interview. Meet the AI Interview Prep Platform.",
         ),
         (
             "problem",
-            "Generic question lists ignore your target job description, and silent flashcards never prepare you for live spoken interviews.",
+            "Generic question lists ignore your target job description, and silent text prep never builds real spoken confidence.",
         ),
         (
-            "built",
-            "Paste any job description to generate custom questions, practice live over real-time AI voice, and train on server-graded aptitude drills.",
+            "showcase",
+            "Paste any job description to generate custom questions. Practice live over real-time Vapi voice, and sharpen your speed with sixty-second, server-graded aptitude drills that never leak answers.",
         ),
         (
-            "tech",
-            "Built with Next.js 15, FastAPI, Supabase, OpenAI, and the Vapi Voice SDK for low-latency spoken conversations and secure scoring.",
+            "stack",
+            "Powered by Next.js 15, FastAPI, Supabase Auth, OpenAI, and the Vapi Voice SDK for low-latency voice interviews and honest rubric scoring.",
         ),
         (
-            "flow",
-            "From job description to rubric-graded feedback, master every interview with confidence.",
+            "outro",
+            "From job description to readiness score—walk into every interview prepared.",
         ),
     ],
 }
@@ -169,7 +173,7 @@ SCENE_SCRIPTS = {
 async def synth_clip(text: str, out_path: str) -> float:
     import edge_tts
 
-    communicate = edge_tts.Communicate(text, "en-US-AndrewNeural", rate="+4%")
+    communicate = edge_tts.Communicate(text, "en-US-AndrewNeural", rate="+5%")
     max_end_sec = 0.0
     audio_bytes = bytearray()
 
@@ -177,7 +181,6 @@ async def synth_clip(text: str, out_path: str) -> float:
         if chunk["type"] == "audio":
             audio_bytes.extend(chunk["data"])
         elif chunk["type"] == "WordBoundary":
-            # offset & duration are in 100-nanosecond ticks
             end_sec = (chunk["offset"] + chunk["duration"]) / 10_000_000.0
             if end_sec > max_end_sec:
                 max_end_sec = end_sec
@@ -185,7 +188,6 @@ async def synth_clip(text: str, out_path: str) -> float:
     with open(out_path, "wb") as f:
         f.write(audio_bytes)
 
-    # Fallback estimate if WordBoundary was absent
     if max_end_sec <= 0.1:
         max_end_sec = max(2.5, len(text.split()) / 2.6)
     return max_end_sec
@@ -194,30 +196,31 @@ async def synth_clip(text: str, out_path: str) -> float:
 async def gen_all():
     meta = {}
     for proj_id, scenes in SCENE_SCRIPTS.items():
-        proj_meta = {"scenes": [], "totalFrames": 0}
-        cursor_frame = 0
+        proj_meta = {"scenes": [], "totalFrames": 0, "transitionFrames": TRANSITION_FRAMES}
+        sum_frames = 0
         for idx, (scene_key, text) in enumerate(scenes):
-            filename = f"voice_{proj_id}_{idx}_{scene_key}.mp3"
+            filename = f"launch_{proj_id}_{idx}_{scene_key}.mp3"
             out_path = os.path.join(OUT_DIR, filename)
             dur_sec = await synth_clip(text, out_path)
-            # Add natural 0.55s breathing room (1.1s on final outro)
-            pad_sec = 1.2 if idx == len(scenes) - 1 else 0.55
+            # Account for transition overlap + breathing room
+            pad_sec = 1.4 if idx == len(scenes) - 1 else 1.05
             dur_frames = math.ceil((dur_sec + pad_sec) * FPS)
             proj_meta["scenes"].append(
                 {
                     "key": scene_key,
                     "file": f"audio/{filename}",
-                    "startFrame": cursor_frame,
                     "durationFrames": dur_frames,
                     "voiceSec": round(dur_sec, 2),
                 }
             )
-            cursor_frame += dur_frames
+            sum_frames += dur_frames
             print(f"  {proj_id}/{scene_key}: {dur_sec:.2f}s -> {dur_frames} frames")
 
-        proj_meta["totalFrames"] = cursor_frame
+        # TransitionSeries overlaps (N - 1) transitions
+        total_frames = sum_frames - (len(scenes) - 1) * TRANSITION_FRAMES
+        proj_meta["totalFrames"] = total_frames
         meta[proj_id] = proj_meta
-        print(f"Total for {proj_id}: {cursor_frame} frames ({cursor_frame / FPS:.2f}s)")
+        print(f"Total for {proj_id}: {total_frames} frames ({total_frames / FPS:.2f}s)")
 
     with open(META_PATH, "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
